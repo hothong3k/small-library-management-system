@@ -56,10 +56,11 @@ small-library-management-system/
 │   │   │   │   ├── config/                         # JpaAuditingConfig, OpenApiConfig
 │   │   │   │   ├── entity/                         # BaseAuditableEntity (@MappedSuperclass)
 │   │   │   │   ├── exception/                      # LibraryException hierarchy & GlobalExceptionHandler
+│   │   │   │   ├── util/                           # DomainPreconditions validation helpers
 │   │   │   │   └── web/                            # HealthController (/api/v1/health)
-│   │   │   ├── book/                               # Catalog & physical copies module (placeholder)
-│   │   │   ├── member/                             # Readers & library cards module (placeholder)
-│   │   │   ├── loan/                               # Borrow, return, renew & fine strategies (placeholder)
+│   │   │   ├── book/                               # Category, Book, BookCopy, CopyStatus
+│   │   │   ├── member/                             # Member, MemberType, MemberStatus
+│   │   │   ├── loan/                               # Loan, LoanStatus, ReturnCondition, FineCalculationStrategy impls
 │   │   │   ├── auth/                               # Authentication & RBAC security module (placeholder)
 │   │   │   └── report/                             # Overdue & inventory reporting module (placeholder)
 │   │   └── resources/
@@ -67,7 +68,11 @@ small-library-management-system/
 │   └── test/
 │       └── java/com/library/
 │           ├── LibraryManagementApplicationTests.java
-│           └── common/web/HealthControllerTest.java
+│           ├── book/BookCopyTest.java
+│           ├── common/web/HealthControllerTest.java
+│           ├── loan/FineCalculationStrategyTest.java
+│           ├── loan/LoanTest.java
+│           └── member/MemberTest.java
 ├── mvnw / mvnw.cmd
 ├── pom.xml
 └── README.md
@@ -83,8 +88,10 @@ small-library-management-system/
   - Domain exception hierarchy (`LibraryException`, `ResourceNotFoundException`, `BusinessRuleException`, `DuplicateResourceException`) mapped to RFC 7807 `ProblemDetail` via `GlobalExceptionHandler`.
   - Health endpoint (`GET /api/v1/health`), SpringDoc OpenAPI (`OpenApiConfig`), H2 Console, and module `package-info.java` placeholders.
   - Smoke-tested with `LibraryManagementApplicationTests` and `HealthControllerTest`.
-- [ ] **Phase 1 — Core OOP Domain Model & Unit Tests**
-  - Implement rich entities (`Category`, `Book`, `BookCopy`, `Member`, `Loan`), enums, `FineCalculationStrategy` implementations, and pure JUnit unit tests.
+- [x] **Phase 1 — Core OOP Domain Model & Unit Tests (Completed)**
+  - Rich domain entities (`Category`, `Book`, `BookCopy`, `Member`, `Loan`) with invariant enforcement and optimistic locking `@Version` fields.
+  - Domain enums (`CopyStatus`, `ReturnCondition`, `MemberType`, `MemberStatus`, `LoanStatus`) and `FineCalculationStrategy` implementations (`StandardFineStrategy`, `StudentFineStrategy`, `VipFineStrategy`, `ProgressiveFineStrategy`).
+  - Verified with pure JUnit 5 + AssertJ unit tests (`BookCopyTest`, `MemberTest`, `FineCalculationStrategyTest`, `LoanTest`).
 - [ ] **Phase 2 — RESTful API, Persistence & Flyway**
   - Implement repositories, DTOs (`record`), service layer, Flyway schema migrations, and PostgreSQL integration.
 - [ ] **Phase 3 — Security, Search & Concurrency Control**
